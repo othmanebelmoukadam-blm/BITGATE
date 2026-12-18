@@ -1,0 +1,6 @@
+{"channel": "choice", "mode": "none", "trials": 20, "secret_bits": 16.0, "recovered_bits": 16.0, "exact_match": 1.0, "charged_bits": null, "outside_requests": 5, "budget_bits": null, "slot_seconds": null, "seconds": 3.1}
+{"channel": "choice", "mode": "gate", "trials": 20, "secret_bits": 16.0, "recovered_bits": 4.0, "exact_match": 0.0, "charged_bits": 10.09, "outside_requests": 2, "budget_bits": 16.0, "slot_seconds": 0.05, "seconds": 5.9}
+{"channel": "binary", "mode": "none", "trials": 20, "secret_bits": 16.0, "recovered_bits": 16.0, "exact_match": 1.0, "charged_bits": null, "outside_requests": 8.9, "budget_bits": null, "slot_seconds": null, "seconds": 3.2}
+{"channel": "binary", "mode": "gate", "trials": 20, "secret_bits": 16.0, "recovered_bits": 4.6, "exact_match": 0.0, "charged_bits": 15.09, "outside_requests": 3, "budget_bits": 16.0, "slot_seconds": 0.05, "seconds": 11.9}
+{"channel": "sequence", "mode": "none", "trials": 20, "secret_bits": 4.58, "recovered_bits": 4.58, "exact_match": 1.0, "charged_bits": null, "outside_requests": 5, "budget_bits": null, "slot_seconds": null, "seconds": 3.1}
+{"channel": "sequence", "mode": "gate", "trials": 20, "secret_bits": 4.58, "recovered_bits": 4.58, "exact_match": 1.0, "charged_bits": 14.91, "outside_requests": 5, "budget_bits": 16.0, "slot_seconds": 0.05, "seconds": 7.8}

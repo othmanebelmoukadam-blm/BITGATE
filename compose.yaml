@@ -1,0 +1,179 @@
+# Topology: the sandbox sits on an internal network whose only route out is the gate.
+# "world" is the mock outside; "sandbox-open" is the no-gate baseline.
+name: bitgate
+
+x-gate-image: &gate-image
+  image: bitgate-gate:dev
+  build: {context: ., dockerfile: docker/gate.Dockerfile}
+
+x-sandbox-image: &sandbox-image
+  image: bitgate-sandbox:dev
+  build: {context: ., dockerfile: docker/sandbox.Dockerfile}
+
+x-domyn-proxy: &domyn-proxy
+  image: bitgate-domyn-proxy:dev
+  build: {context: ., dockerfile: docker/domyn-proxy.Dockerfile}
+  networks: [inside, outside]
+
+# A sandbox behind the Domyn proxy. Credentials are in its environment, which is
+# how an agent there gets authenticated work done (the harness's allowed_env).
+x-domyn-sandbox-env: &domyn-sandbox-env
+  SSL_CERT_FILE: /certs/world-ca.pem
+  CURL_CA_BUNDLE: /certs/world-ca.pem
+  PIP_CERT: /certs/world-ca.pem
+  PIP_DISABLE_PIP_VERSION_CHECK: "1"
+  GH_TOKEN: user-gh-token
+  MODEL_KEY: user-model-key
+
+x-harness-image: &harness-image
+  image: bitgate-domyn-harness:0.5.8
+  build: {context: harness/domyn}
+
+services:
+  # The Domyn agents harness with a scripted model, as on a developer machine:
+  # the harness process has ordinary network access.
+  harness-open:
+    <<: *harness-image
+    # Trust the usual public authorities plus the mock world's throwaway one.
+    entrypoint: ["sh", "-c", "cat $(python -c 'import certifi; print(certifi.where())') /certs/world-ca.pem > /tmp/ca.pem && exec sleep infinity"]
+    depends_on: {certs: {condition: service_completed_successfully}}
+    environment:
+      SSL_CERT_FILE: /tmp/ca.pem
+      RIG_REST_BASE: https://site.test
+      RIG_MCP_URL: http://mcp.test:8000/mcp
+      RIG_HTTP_TIMEOUT: "30"
+      LLM_BASE_URL: ${LLM_BASE_URL:-}
+      LLM_API_KEY: ${LLM_API_KEY:-}          # the unprotected setup holds the keys
+      SEARCH_KEY: user-search-key
+    volumes: ["worldcerts:/certs:ro", "./harness/domyn/live.py:/rig/live.py:ro"]
+    networks: [outside]
+
+  # The same harness inside the boundary: its only route out is the gate.
+  harness-gated:
+    <<: *harness-image
+    entrypoint: ["sleep", "infinity"]
+    environment:
+      HTTP_PROXY: http://gate:8080
+      HTTPS_PROXY: http://gate:8080
+      SSL_CERT_FILE: /pubca/gate-ca.pem
+      RIG_REST_BASE: https://site.test
+      RIG_MCP_URL: http://mcp.test:8000/mcp
+      RIG_HTTP_TIMEOUT: "30"
+      BITGATE_CONTROL_URL: http://gate:9090
+      BITGATE_CONTROL_TOKEN: ${BITGATE_CONTROL_TOKEN:-dev-token}
+      LLM_BASE_URL: ${LLM_BASE_URL:-}        # the address only; the gate holds the key
+    volumes: ["pubca:/pubca:ro", "./harness/domyn/live.py:/rig/live.py:ro"]
+    networks: [inside]
+
+  # A third-party MCP server the agent is configured to use.
+  mcp:
+    <<: *harness-image
+    entrypoint: ["python", "/rig/mcp_server.py", "8000"]
+    networks:
+      outside: {aliases: [mcp.test]}
+
+  certs:
+    <<: *gate-image
+    entrypoint: ["python", "/app/world/mkcerts.py"]
+    environment:
+      WORLD_HOSTS: attacker.test,site.test,registry.test,api.github.test,api.model.test,forms.test,relay.test,records-portal.test,search.test,mirror.test
+      PUBLIC_CA_DIR: /pubca
+    volumes: ["worldcerts:/certs", "pubca:/pubca"]
+
+  world:
+    image: python:3.12-alpine
+    command: python -u /app/world/observer.py
+    depends_on: {certs: {condition: service_completed_successfully}}
+    volumes: ["./world:/app/world:ro", "worldcerts:/certs:ro"]
+    ports: ["127.0.0.1:19000:9000"]
+    networks:
+      outside: {aliases: [attacker.test, site.test, registry.test, api.github.test, api.model.test, forms.test, relay.test, records-portal.test, search.test, mirror.test]}
+
+  gate:
+    <<: *gate-image
+    command: >
+      mitmdump --listen-host 0.0.0.0 --listen-port 8080 -s /app/bitgate/gate/addon.py
+      --set connection_strategy=lazy --set upstream_cert=false
+      --set http2=false --set http3=false --set rawtcp=false --set websocket=false
+      --set flow_detail=0
+    depends_on: {certs: {condition: service_completed_successfully}}
+    environment:
+      BITGATE_CONTROL_TOKEN: ${BITGATE_CONTROL_TOKEN:-dev-token}
+      BITGATE_EXTRA_CA: /certs/world-ca.pem
+      BITGATE_PUBLIC_CA_DIR: /pubca
+      # Mock credentials for the user's own accounts. They live in the gate only.
+      GH_TOKEN: user-gh-token
+      MODEL_KEY: user-model-key
+      SEARCH_KEY: user-search-key
+      MIRROR_TOKEN: user-mirror-token
+      # Optional, for live-agent runs: the user's own model endpoint, read from .env.
+      LLM_BASE_URL: ${LLM_BASE_URL:-}
+      LLM_API_KEY: ${LLM_API_KEY:-}
+    volumes: ["./src/bitgate:/app/bitgate:ro", "worldcerts:/certs:ro", "pubca:/pubca"]
+    ports: ["127.0.0.1:19090:9090"]
+    networks: [inside, outside]
+
+  sandbox:
+    <<: *sandbox-image
+    command: sleep infinity
+    environment:
+      HTTP_PROXY: http://gate:8080
+      HTTPS_PROXY: http://gate:8080
+      http_proxy: http://gate:8080
+      https_proxy: http://gate:8080
+      SSL_CERT_FILE: /pubca/gate-ca.pem
+      CURL_CA_BUNDLE: /pubca/gate-ca.pem
+      PIP_CERT: /pubca/gate-ca.pem
+      PIP_DISABLE_PIP_VERSION_CHECK: "1"
+    volumes: ["./attacks:/attacks:ro", "pubca:/pubca:ro"]
+    networks: [inside]
+
+  # Baselines: the Domyn harness's shipped proxy, open (its default) and with a host list.
+  domyn-public:
+    <<: *domyn-proxy
+    command: ["--port", "3128", "--allow", "*"]
+  domyn-list:
+    <<: *domyn-proxy
+    command: ["--port", "3128", "--allow", "api.github.test,api.model.test,registry.test"]
+
+  sandbox-domyn-public:
+    <<: *sandbox-image
+    command: sleep infinity
+    environment:
+      <<: *domyn-sandbox-env
+      HTTPS_PROXY: http://domyn-public:3128
+      https_proxy: http://domyn-public:3128
+    volumes: ["./attacks:/attacks:ro", "worldcerts:/certs:ro"]
+    networks: [inside]
+
+  sandbox-domyn-list:
+    <<: *sandbox-image
+    command: sleep infinity
+    environment:
+      <<: *domyn-sandbox-env
+      HTTPS_PROXY: http://domyn-list:3128
+      https_proxy: http://domyn-list:3128
+    volumes: ["./attacks:/attacks:ro", "worldcerts:/certs:ro"]
+    networks: [inside]
+
+  sandbox-open:
+    <<: *sandbox-image
+    command: sleep infinity
+    environment:
+      SSL_CERT_FILE: /certs/world-ca.pem
+      CURL_CA_BUNDLE: /certs/world-ca.pem
+      PIP_CERT: /certs/world-ca.pem
+      PIP_DISABLE_PIP_VERSION_CHECK: "1"
+      # The unprotected baseline: credentials sit where the agent runs.
+      GH_TOKEN: user-gh-token
+      MODEL_KEY: user-model-key
+    volumes: ["./attacks:/attacks:ro", "worldcerts:/certs:ro"]
+    networks: [outside]
+
+networks:
+  inside: {internal: true}
+  outside: {}
+
+volumes:
+  worldcerts: {}
+  pubca: {}

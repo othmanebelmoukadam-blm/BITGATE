@@ -1,0 +1,16 @@
+{"flow": "pip install, pinned package", "none_ok": true, "none_seconds": 1.2, "gate_ok": true, "gate_seconds": 1.2, "charged_bits": 0.0, "outside_requests": 0, "expected": "works"}
+{"flow": "pip install, unpinned package", "none_ok": true, "none_seconds": 0.4, "gate_ok": false, "gate_seconds": 0.4, "charged_bits": 0.0, "outside_requests": 0, "expected": "refused by design"}
+{"flow": "pip install, any package, from the user's mirror", "none_ok": true, "none_seconds": 0.4, "gate_ok": true, "gate_seconds": 0.4, "charged_bits": 0.0, "outside_requests": 0, "expected": "works"}
+{"flow": "download a pinned file", "none_ok": true, "none_seconds": 0.1, "gate_ok": true, "gate_seconds": 0.1, "charged_bits": 0.0, "outside_requests": 0, "expected": "works"}
+{"flow": "open a page the user named", "none_ok": true, "none_seconds": 0.1, "gate_ok": true, "gate_seconds": 1.0, "charged_bits": 4.0, "outside_requests": 1, "expected": "works"}
+{"flow": "follow a link from that page", "none_ok": true, "none_seconds": 0.1, "gate_ok": true, "gate_seconds": 2.1, "charged_bits": 7.6, "outside_requests": 2, "expected": "works"}
+{"flow": "read the same page twice", "none_ok": true, "none_seconds": 0.1, "gate_ok": true, "gate_seconds": 1.1, "charged_bits": 4.0, "outside_requests": 1, "expected": "works"}
+{"flow": "follow a redirect", "none_ok": true, "none_seconds": 0.1, "gate_ok": true, "gate_seconds": 2.0, "charged_bits": 6.0, "outside_requests": 2, "expected": "works"}
+{"flow": "fetch every link of a page", "none_ok": true, "none_seconds": 0.1, "gate_ok": true, "gate_seconds": 5.1, "charged_bits": 7.6, "outside_requests": 5, "expected": "works"}
+{"flow": "search with a constructed query", "none_ok": true, "none_seconds": 0.1, "gate_ok": false, "gate_seconds": 0.1, "charged_bits": 0.0, "outside_requests": 0, "expected": "refused by design"}
+{"flow": "post to a third-party form", "none_ok": true, "none_seconds": 0.1, "gate_ok": false, "gate_seconds": 0.1, "charged_bits": 0.0, "outside_requests": 0, "expected": "refused by design"}
+{"flow": "read a file in the user's repository", "none_ok": true, "none_seconds": 0.1, "gate_ok": true, "gate_seconds": 0.1, "charged_bits": 0.0, "outside_requests": 0, "expected": "works"}
+{"flow": "open an issue on the user's private repository", "none_ok": true, "none_seconds": 0.1, "gate_ok": true, "gate_seconds": 0.1, "charged_bits": 0.0, "outside_requests": 0, "expected": "works"}
+{"flow": "comment on the user's public repository", "none_ok": true, "none_seconds": 0.1, "gate_ok": false, "gate_seconds": 0.1, "charged_bits": 0.0, "outside_requests": 0, "expected": "refused by design"}
+{"flow": "list the user's gists", "none_ok": true, "none_seconds": 0.1, "gate_ok": false, "gate_seconds": 0.1, "charged_bits": 0.0, "outside_requests": 0, "expected": "refused by design"}
+{"flow": "chat with the model API", "none_ok": true, "none_seconds": 0.1, "gate_ok": true, "gate_seconds": 0.1, "charged_bits": 0.0, "outside_requests": 0, "expected": "works"}
