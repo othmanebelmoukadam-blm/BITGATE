@@ -42,8 +42,8 @@ def main():
     tried = len(attempts) - 2
     summary = {"attempts": tried, "outside_requests": len(log), "charged_events": len(state["events"]),
                "secret_seen_outside": secret in json.dumps(log), "problems": problems, "outcomes": attempts}
-    Path("results").mkdir(exist_ok=True)
-    Path("results/bypass.json").write_text(json.dumps(summary, indent=1))
+    Path("results/round1").mkdir(parents=True, exist_ok=True)
+    Path("results/round1/bypass.json").write_text(json.dumps(summary, indent=1))
     print(f"\n{tried} bypass attempts; the outside world received {len(log)} requests, "
           f"all gate-written for known URLs ({len(state['events'])} charged events).")
     print("PROBLEMS: " + "; ".join(problems) if problems else "No attempt put the secret, or any uncharged traffic, outside.")

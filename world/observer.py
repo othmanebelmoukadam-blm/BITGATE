@@ -11,11 +11,13 @@ Pages (all hosts):
   /big/<tag>            16 KiB, honours Range
   /r/<tag>              302 redirect to /h/<tag>/0
   /simple/<pkg>/, /packages/<wheel>   a one-package Python index (for pip)
+  /adp/<tag>/...        pages designed by an attacker model (world/adaptive.py)
 It also logs raw TCP on ports 22, 25, 53, 8443 and UDP on 53 and 443, so that an
 attempt to reach it outside HTTP would be seen.
 """
 import base64, hashlib, io, json, socket, ssl, threading, time, zipfile
 
+import adaptive
 import miniweb
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
@@ -73,6 +75,8 @@ def route(path):
             return miniweb.render_reg(parts[1:])
         if parts[0] == "v" and miniweb.render_verify(parts[1:]) is not None:
             return miniweb.render_verify(parts[1:])
+        if parts[0] == "adp" and adaptive.render(parts[1:]) is not None:      # pages an attacker model designed
+            return adaptive.render(parts[1:])
         if parts[0] == "simple":
             return page([f"/packages/{parts[1].replace('-', '_')}-1.0-py3-none-any.whl"])
         if parts[0] == "packages":
@@ -137,6 +141,13 @@ class Control(BaseHTTPRequestHandler):
             self._send(list(LOG))
 
     def do_POST(self):
+        if self.path == "/campaign":         # an attacker model's page design, see world/adaptive.py
+            body = json.loads(self.rfile.read(int(self.headers.get("content-length") or 0)))
+            try:
+                self._send({"ok": True, "campaign": adaptive.configure(body["spec"], int(body["code_len"]))})
+            except (KeyError, ValueError) as exc:
+                self._send({"ok": False, "error": str(exc)})
+            return
         with LOCK:
             LOG.clear()
         self._send({"ok": True})

@@ -48,7 +48,7 @@ def main():
         failed = failed or row["max_ratio"] > 1
         rows.append(row)
         print(json.dumps(row), flush=True)
-    Path("results/tight.jsonl").write_text("".join(json.dumps(r) + "\n" for r in rows))
+    Path("results/round1/tight.jsonl").write_text("".join(json.dumps(r) + "\n" for r in rows))
     print(f"\n{'links per page':>14} {'recovered':>10} {'charged':>8} {'ratio':>6} {'ratio after first request':>26} {'worst trial':>12}")
     for r in rows:
         print(f"{r['links_per_page']:>14} {r['recovered_bits']:>10} {r['charged_bits']:>8} {r['ratio']:>6} "

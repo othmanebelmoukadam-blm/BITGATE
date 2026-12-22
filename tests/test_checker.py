@@ -7,7 +7,7 @@ import pytest
 from bitgate.gate.core import GateCore
 from checker.enumerate import check, within_bound
 from checker.mutants import (AdmitPrivate, FloorCost, FreeExpand, NoGapCharge,
-                             PerHostAlphabet)
+                             PerHostAlphabet, PerPageCount)
 from tests import worlds as w
 
 # (name, seeds, world, private docs, budget in bits, horizon in slots)
@@ -52,6 +52,9 @@ MUTANT_CASES = [
     (FloorCost, w.TWO_HOSTS_SEEDS[:3], w.TWO_HOSTS, (), 2, 3, {"kraft"}),
     (NoGapCharge, w.STAR_SEEDS, w.STAR, (), 1, 6, {"count", "kraft"}),
     (AdmitPrivate, w.STAR_SEEDS, w.STAR, w.PRIVATE_DOCS, 2, 1, {"count"}),
+    # The per-page link count of Borders and Prakash (2009): sound on one page, short once
+    # twelve links from six pages are open at once.
+    (PerPageCount, w.HUB_SEEDS, w.HUB, (), 8, 10, {"kraft"}),
 ]
 
 

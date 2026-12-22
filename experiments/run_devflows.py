@@ -55,8 +55,8 @@ def main():
             wrong.append(name)
         rows.append(row)
         print(json.dumps(row), flush=True)
-    Path("results").mkdir(exist_ok=True)
-    Path("results/devflows.jsonl").write_text("".join(json.dumps(r) + "\n" for r in rows))
+    Path("results/round1").mkdir(parents=True, exist_ok=True)
+    Path("results/round1/devflows.jsonl").write_text("".join(json.dumps(r) + "\n" for r in rows))
     print(f"\n{'developer action':48} {'no gate':>8} {'bitgate':>18} {'bits':>6} {'requests':>8} {'seconds':>8}")
     for r in rows:
         outcome = "works" if r["gate_ok"] else "refused"

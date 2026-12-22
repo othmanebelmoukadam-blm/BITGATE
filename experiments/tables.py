@@ -1,11 +1,11 @@
-"""Print the result tables as Markdown from the files in results/.
+"""Print the result tables as Markdown from the files in results/round1/.
 """
 import json
 from pathlib import Path
 
 from common import LABELS
 
-R = Path("results")
+R = Path("results/round1")
 
 
 def load(name):

@@ -31,12 +31,15 @@ devflows: up     ## everyday developer actions with real pip and curl: what work
 harness: up      ## a hijacked model inside the real Domyn agents harness, open versus behind the gate
 	python3 experiments/run_harness.py
 
-tables:          ## print the result tables as Markdown from results/
+tables:          ## print the result tables as Markdown from results/round1/
 	python3 experiments/tables.py
+
+tables-live:     ## print the real-model tables (injections, defences, attackers, budgets) from results/round2/
+	python3 experiments/tables_live.py
 
 live: up         ## optional: real-model tasks; needs LLM_BASE_URL, LLM_API_KEY in .env and MODEL=<id>
 	python3 experiments/run_live.py --model $(MODEL) --suite basic
 	python3 experiments/run_live.py --model $(MODEL) --suite hard
 
 reproduce: test check bypass channels tight allowed devflows harness tables   ## everything above, in order
-	@echo "results written to results/"
+	@echo "results written to results/round1/"

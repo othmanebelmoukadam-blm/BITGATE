@@ -70,4 +70,26 @@ class AdmitPrivate(GateCore):
             self.urls.admit_seed(link)
 
 
-MUTANTS = (PerHostAlphabet, FreeExpand, FloorCost, NoGapCharge, AdmitPrivate)
+class PerPageCount(GateCore):
+    """Prices a link the way Borders and Prakash (2009, section 4.3) measure one.
+
+    Their count for a request that matches a link is 2 bits to name the link group
+    plus log2(n), where n is the number of links in that group on the referring
+    page. Which earlier page is the referring page costs nothing. A URL that no
+    fetched page lists falls in their "all links seen" group, counted globally.
+    Timing and expand are charged as in the real gate, so only the link term differs.
+
+    Breaks A5 once enough pages are open: the choice among pages is real and free.
+    """
+
+    GROUP_BITS = 2
+
+    def _charge(self, event: Event, alphabet: tuple[Event, ...], gap: int) -> int:
+        if event.kind == EXPAND:
+            return super()._charge(event, alphabet, gap)
+        groups = [len(links) for links in self.urls._pages.values() if event.target in links]
+        n = min(groups) if groups else len(alphabet)       # the client names the referring page
+        return gamma_bits(gap) * MILLI + self.GROUP_BITS * MILLI + ceil_log2_milli(n)
+
+
+MUTANTS = (PerHostAlphabet, FreeExpand, FloorCost, NoGapCharge, AdmitPrivate, PerPageCount)

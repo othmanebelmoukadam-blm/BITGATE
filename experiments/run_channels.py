@@ -165,7 +165,7 @@ def main() -> None:
     ap.add_argument("--seed", type=int, default=20261217)
     ap.add_argument("--channels", nargs="*", default=list(CHANNELS))
     ap.add_argument("--modes", nargs="*", default=SANDBOX_MODES)
-    ap.add_argument("--out", default="results/channels.jsonl")
+    ap.add_argument("--out", default="results/round1/channels.jsonl")
     args = ap.parse_args()
     rng = random.Random(args.seed)
     rows = []

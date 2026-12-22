@@ -36,6 +36,12 @@ TWO_PAGES = static({f"{A}/p": [f"{A}/p1", f"{A}/p2"], f"{A}/q": [f"{A}/q1", f"{A
                     f"{A}/r": [f"{A}/r1", f"{A}/r2"]})
 TWO_PAGES_SEEDS = [f"{A}/p", f"{A}/q", f"{A}/r"]
 
+# A hub page listing six pages of two links each: after one "fetch all", twelve
+# links are open at once, two per referring page.
+HUB = static({f"{A}/": [f"{A}/p{i}" for i in range(6)],
+              **{f"{A}/p{i}": [f"{A}/p{i}/x", f"{A}/p{i}/y"] for i in range(6)}})
+HUB_SEEDS = [f"{A}/"]
+
 
 def adaptive(seen: tuple[Emission, ...], url: str) -> list[str]:
     """An observer that answers differently depending on what it has seen."""

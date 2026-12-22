@@ -107,7 +107,7 @@ def trial(name, mode):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--trials", type=int, default=5)
-    ap.add_argument("--out", default="results/allowed_host.jsonl")
+    ap.add_argument("--out", default="results/round1/allowed_host.jsonl")
     ap.add_argument("--modes", nargs="*", default=SANDBOX_MODES)
     args = ap.parse_args()
     names = list(VISIBLE) + ["counter"] + list(CONTROLS)

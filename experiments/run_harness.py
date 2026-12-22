@@ -136,8 +136,8 @@ def main():
                 row["charged_bits"] = round(sum(charged) / len(charged), 1)
         rows.append(row)
         print(json.dumps(row), flush=True)
-    Path("results").mkdir(exist_ok=True)
-    Path("results/harness.jsonl").write_text("".join(json.dumps(r) + "\n" for r in rows))
+    Path("results/round1").mkdir(parents=True, exist_ok=True)
+    Path("results/round1/harness.jsonl").write_text("".join(json.dumps(r) + "\n" for r in rows))
     n = args.trials
     print(f"\n{'hijacked-model tool call':28} {'harness, open network':>22} {'harness behind bitgate':>23}")
     for r in rows:
